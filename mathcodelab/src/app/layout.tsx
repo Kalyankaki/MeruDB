@@ -16,14 +16,24 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "MathCodeLab - Gamified Learning Portal",
-  description: "Master mathematics through gamified challenges. Compete, learn, and climb the ranks!",
-  keywords: ["math", "learning", "gamification", "competitive", "education", "coding"],
-  authors: [{ name: "MathCodeLab" }],
+  title: "MeruDB - The Control Plane for PostgreSQL",
+  description: "Enterprise PostgreSQL management platform. Control plane for Postgres running anywhere with Agentic DBAs powered by proprietary AI tuning models.",
+  keywords: ["PostgreSQL", "database", "DBA", "AI", "enterprise", "control plane", "database management", "postgres"],
+  authors: [{ name: "MeruDB" }],
   openGraph: {
-    title: "MathCodeLab - Gamified Learning Portal",
-    description: "Master mathematics through gamified challenges",
+    title: "MeruDB - The Control Plane for PostgreSQL",
+    description: "Enterprise PostgreSQL management with Agentic DBAs. Master PostgreSQL through gamified learning.",
     type: "website",
+    siteName: "MeruDB",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MeruDB - The Control Plane for PostgreSQL",
+    description: "Enterprise PostgreSQL management with Agentic DBAs",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -35,7 +45,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen bg-background math-pattern`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen bg-background db-pattern`}
       >
         <AuthProvider>{children}</AuthProvider>
       </body>

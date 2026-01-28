@@ -3,33 +3,34 @@ import { Leaderboard, type LeaderboardEntry } from "@/components/leaderboard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TierBadge } from "@/components/leaderboard/tier-badge";
-import { Trophy, Filter, Globe, Calculator, Brain, Sigma } from "lucide-react";
+import { Trophy, Filter, Globe, Database, Zap, Shield, Server } from "lucide-react";
+import Link from "next/link";
 
 // Force dynamic rendering to avoid SSG issues with demo data
 export const dynamic = "force-dynamic";
 
-// Static demo data for the leaderboard - in production, this would come from your database
+// Static demo data for the leaderboard - PostgreSQL experts
 const staticLeaderboardData: LeaderboardEntry[] = [
-  { rank: 1, userId: "user_1", username: "mathwizard", displayName: "MathWizard", avatar: null, rating: 3120, ratingChange: 25, tier: "GRANDMASTER", gamesPlayed: 450, winRate: 78 },
-  { rank: 2, userId: "user_2", username: "algebramaster", displayName: "AlgebraMaster", avatar: null, rating: 2915, ratingChange: -12, tier: "GRANDMASTER", gamesPlayed: 380, winRate: 72 },
-  { rank: 3, userId: "user_3", username: "calculusking", displayName: "CalculusKing", avatar: null, rating: 2765, ratingChange: 18, tier: "MASTER", gamesPlayed: 320, winRate: 68 },
-  { rank: 4, userId: "user_4", username: "geometryguru", displayName: "GeometryGuru", avatar: null, rating: 2610, ratingChange: 5, tier: "MASTER", gamesPlayed: 290, winRate: 65 },
-  { rank: 5, userId: "user_5", username: "numberninja", displayName: "NumberNinja", avatar: null, rating: 2455, ratingChange: -8, tier: "MASTER", gamesPlayed: 260, winRate: 62 },
-  { rank: 6, userId: "user_6", username: "primehunter", displayName: "PrimeHunter", avatar: null, rating: 2310, ratingChange: 15, tier: "DIAMOND", gamesPlayed: 240, winRate: 60 },
-  { rank: 7, userId: "user_7", username: "equationexpert", displayName: "EquationExpert", avatar: null, rating: 2160, ratingChange: -3, tier: "DIAMOND", gamesPlayed: 220, winRate: 58 },
-  { rank: 8, userId: "user_8", username: "theprover", displayName: "TheProver", avatar: null, rating: 2005, ratingChange: 22, tier: "DIAMOND", gamesPlayed: 200, winRate: 56 },
-  { rank: 9, userId: "user_9", username: "integralivan", displayName: "IntegralIvan", avatar: null, rating: 1910, ratingChange: -15, tier: "PLATINUM", gamesPlayed: 180, winRate: 54 },
-  { rank: 10, userId: "user_10", username: "derivativequeen", displayName: "DerivativeQueen", avatar: null, rating: 1805, ratingChange: 8, tier: "PLATINUM", gamesPlayed: 160, winRate: 52 },
-  { rank: 11, userId: "user_11", username: "matrixmage", displayName: "MatrixMage", avatar: null, rating: 1710, ratingChange: 12, tier: "PLATINUM", gamesPlayed: 145, winRate: 51 },
-  { rank: 12, userId: "user_12", username: "settheorysteve", displayName: "SetTheorySteve", avatar: null, rating: 1655, ratingChange: -5, tier: "PLATINUM", gamesPlayed: 130, winRate: 50 },
-  { rank: 13, userId: "user_13", username: "logiclord", displayName: "LogicLord", avatar: null, rating: 1605, ratingChange: 9, tier: "PLATINUM", gamesPlayed: 120, winRate: 49 },
-  { rank: 14, userId: "user_14", username: "fibonaccifan", displayName: "FibonacciFan", avatar: null, rating: 1555, ratingChange: -2, tier: "GOLD", gamesPlayed: 110, winRate: 48 },
-  { rank: 15, userId: "user_15", username: "eulerenthusiast", displayName: "EulerEnthusiast", avatar: null, rating: 1505, ratingChange: 6, tier: "GOLD", gamesPlayed: 100, winRate: 47 },
-  { rank: 16, userId: "user_16", username: "pythagoraspro", displayName: "PythagorasPro", avatar: null, rating: 1455, ratingChange: -10, tier: "GOLD", gamesPlayed: 95, winRate: 46 },
-  { rank: 17, userId: "user_17", username: "trigtitan", displayName: "TrigTitan", avatar: null, rating: 1405, ratingChange: 3, tier: "GOLD", gamesPlayed: 85, winRate: 45 },
-  { rank: 18, userId: "user_18", username: "statssavant", displayName: "StatsSavant", avatar: null, rating: 1355, ratingChange: -7, tier: "SILVER", gamesPlayed: 75, winRate: 44 },
-  { rank: 19, userId: "user_19", username: "probabilitypro", displayName: "ProbabilityPro", avatar: null, rating: 1305, ratingChange: 4, tier: "SILVER", gamesPlayed: 65, winRate: 43 },
-  { rank: 20, userId: "user_20", username: "discretedan", displayName: "DiscreteDan", avatar: null, rating: 1255, ratingChange: -1, tier: "SILVER", gamesPlayed: 55, winRate: 42 },
+  { rank: 1, userId: "user_1", username: "pg_master", displayName: "PostgreSQL Master", avatar: null, rating: 3120, ratingChange: 25, tier: "GRANDMASTER", gamesPlayed: 450, winRate: 78 },
+  { rank: 2, userId: "user_2", username: "query_optimizer", displayName: "Query Optimizer", avatar: null, rating: 2915, ratingChange: -12, tier: "GRANDMASTER", gamesPlayed: 380, winRate: 72 },
+  { rank: 3, userId: "user_3", username: "index_guru", displayName: "Index Guru", avatar: null, rating: 2765, ratingChange: 18, tier: "MASTER", gamesPlayed: 320, winRate: 68 },
+  { rank: 4, userId: "user_4", username: "dba_ninja", displayName: "DBA Ninja", avatar: null, rating: 2610, ratingChange: 5, tier: "MASTER", gamesPlayed: 290, winRate: 65 },
+  { rank: 5, userId: "user_5", username: "replication_pro", displayName: "Replication Pro", avatar: null, rating: 2455, ratingChange: -8, tier: "MASTER", gamesPlayed: 260, winRate: 62 },
+  { rank: 6, userId: "user_6", username: "vacuum_expert", displayName: "Vacuum Expert", avatar: null, rating: 2310, ratingChange: 15, tier: "DIAMOND", gamesPlayed: 240, winRate: 60 },
+  { rank: 7, userId: "user_7", username: "explain_wizard", displayName: "Explain Wizard", avatar: null, rating: 2160, ratingChange: -3, tier: "DIAMOND", gamesPlayed: 220, winRate: 58 },
+  { rank: 8, userId: "user_8", username: "partition_sage", displayName: "Partition Sage", avatar: null, rating: 2005, ratingChange: 22, tier: "DIAMOND", gamesPlayed: 200, winRate: 56 },
+  { rank: 9, userId: "user_9", username: "json_master", displayName: "JSON Master", avatar: null, rating: 1910, ratingChange: -15, tier: "PLATINUM", gamesPlayed: 180, winRate: 54 },
+  { rank: 10, userId: "user_10", username: "wal_whisperer", displayName: "WAL Whisperer", avatar: null, rating: 1805, ratingChange: 8, tier: "PLATINUM", gamesPlayed: 160, winRate: 52 },
+  { rank: 11, userId: "user_11", username: "cte_champion", displayName: "CTE Champion", avatar: null, rating: 1710, ratingChange: 12, tier: "PLATINUM", gamesPlayed: 145, winRate: 51 },
+  { rank: 12, userId: "user_12", username: "lock_detective", displayName: "Lock Detective", avatar: null, rating: 1655, ratingChange: -5, tier: "PLATINUM", gamesPlayed: 130, winRate: 50 },
+  { rank: 13, userId: "user_13", username: "trigger_tactician", displayName: "Trigger Tactician", avatar: null, rating: 1605, ratingChange: 9, tier: "PLATINUM", gamesPlayed: 120, winRate: 49 },
+  { rank: 14, userId: "user_14", username: "backup_boss", displayName: "Backup Boss", avatar: null, rating: 1555, ratingChange: -2, tier: "GOLD", gamesPlayed: 110, winRate: 48 },
+  { rank: 15, userId: "user_15", username: "extension_expert", displayName: "Extension Expert", avatar: null, rating: 1505, ratingChange: 6, tier: "GOLD", gamesPlayed: 100, winRate: 47 },
+  { rank: 16, userId: "user_16", username: "sequence_seeker", displayName: "Sequence Seeker", avatar: null, rating: 1455, ratingChange: -10, tier: "GOLD", gamesPlayed: 95, winRate: 46 },
+  { rank: 17, userId: "user_17", username: "constraint_curator", displayName: "Constraint Curator", avatar: null, rating: 1405, ratingChange: 3, tier: "GOLD", gamesPlayed: 85, winRate: 45 },
+  { rank: 18, userId: "user_18", username: "stats_savant", displayName: "Stats Savant", avatar: null, rating: 1355, ratingChange: -7, tier: "SILVER", gamesPlayed: 75, winRate: 44 },
+  { rank: 19, userId: "user_19", username: "role_ranger", displayName: "Role Ranger", avatar: null, rating: 1305, ratingChange: 4, tier: "SILVER", gamesPlayed: 65, winRate: 43 },
+  { rank: 20, userId: "user_20", username: "schema_scholar", displayName: "Schema Scholar", avatar: null, rating: 1255, ratingChange: -1, tier: "SILVER", gamesPlayed: 55, winRate: 42 },
 ];
 
 export default function LeaderboardPage() {
@@ -38,9 +39,10 @@ export default function LeaderboardPage() {
   
   const categories = [
     { id: "mixed", label: "Overall", icon: Globe, active: true },
-    { id: "algebra", label: "Algebra", icon: Calculator },
-    { id: "calculus", label: "Calculus", icon: Sigma },
-    { id: "logic", label: "Logic", icon: Brain },
+    { id: "optimization", label: "Query Optimization", icon: Zap },
+    { id: "indexing", label: "Indexing", icon: Database },
+    { id: "security", label: "Security", icon: Shield },
+    { id: "ha", label: "High Availability", icon: Server },
   ];
 
   return (
@@ -57,7 +59,7 @@ export default function LeaderboardPage() {
             </h1>
           </div>
           <p className="text-muted-foreground max-w-2xl">
-            Compete with mathematicians worldwide. Solve problems, gain rating, 
+            Compete with PostgreSQL experts worldwide. Solve problems, gain rating, 
             and climb through the tiers from Bronze to Grandmaster.
           </p>
         </div>
@@ -69,7 +71,7 @@ export default function LeaderboardPage() {
             <Card className="card-magical">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Filter className="h-5 w-5 text-violet-400" />
+                  <Filter className="h-5 w-5 text-cyan-400" />
                   Categories
                 </CardTitle>
               </CardHeader>
@@ -80,7 +82,7 @@ export default function LeaderboardPage() {
                     variant={category.active ? "default" : "ghost"}
                     className={`w-full justify-start ${
                       category.active
-                        ? "bg-violet-600/20 text-violet-300 hover:bg-violet-600/30"
+                        ? "bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600/30"
                         : "hover:bg-secondary/50"
                     }`}
                   >
@@ -124,8 +126,8 @@ export default function LeaderboardPage() {
               <CardContent className="space-y-4">
                 <div className="text-center py-4">
                   <p className="text-muted-foreground text-sm mb-2">Sign in to see your ranking</p>
-                  <Button className="bg-gradient-to-r from-violet-600 to-indigo-600">
-                    Sign In
+                  <Button className="bg-gradient-to-r from-cyan-600 to-teal-600" asChild>
+                    <Link href="/auth/signin">Sign In</Link>
                   </Button>
                 </div>
               </CardContent>
@@ -136,7 +138,7 @@ export default function LeaderboardPage() {
           <div className="lg:col-span-3">
             <Leaderboard
               entries={globalLeaderboard}
-              title="Top Mathemagicians"
+              title="Top PostgreSQL Experts"
               showTopThree={true}
               maxHeight="800px"
             />

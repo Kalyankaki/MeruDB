@@ -94,7 +94,7 @@ function TopThreeCard({ entry, position }: { entry: LeaderboardEntry; position: 
               position === 3 && "border-amber-600"
             )}>
               <AvatarImage src={entry.avatar || undefined} alt={entry.displayName} />
-              <AvatarFallback className="bg-gradient-to-br from-violet-600 to-indigo-600 text-white font-bold">
+              <AvatarFallback className="bg-gradient-to-br from-cyan-600 to-teal-600 text-white font-bold">
                 {entry.displayName.slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -144,7 +144,7 @@ function LeaderboardRow({
       className={cn(
         "flex items-center gap-4 px-4 py-3 transition-all hover:bg-white/5 rounded-lg",
         rankStyle,
-        isCurrentUser && "bg-violet-500/10 border border-violet-500/30 ring-1 ring-violet-500/20"
+        isCurrentUser && "bg-cyan-500/10 border border-cyan-500/30 ring-1 ring-cyan-500/20"
       )}
     >
       {/* Rank */}
@@ -163,7 +163,7 @@ function LeaderboardRow({
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <Avatar className="h-10 w-10 border border-border">
           <AvatarImage src={entry.avatar || undefined} alt={entry.displayName} />
-          <AvatarFallback className="bg-gradient-to-br from-violet-600 to-indigo-600 text-white text-sm font-bold">
+          <AvatarFallback className="bg-gradient-to-br from-cyan-600 to-teal-600 text-white text-sm font-bold">
             {entry.displayName.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
@@ -201,8 +201,8 @@ export function Leaderboard({
     <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
       <CardHeader className="border-b border-border/50">
         <div className="flex items-center gap-3">
-          <Trophy className="h-6 w-6 text-violet-400" />
-          <CardTitle className="text-xl font-bold bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent">
+          <Trophy className="h-6 w-6 text-cyan-400" />
+          <CardTitle className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent">
             {title}
           </CardTitle>
         </div>
@@ -245,26 +245,26 @@ export function Leaderboard({
 // Demo data generator for preview
 export function generateDemoLeaderboardData(count: number = 20): LeaderboardEntry[] {
   const names = [
-    { display: "MathWizard", username: "mathwizard" },
-    { display: "AlgebraMaster", username: "algebramaster" },
-    { display: "CalculusKing", username: "calculusking" },
-    { display: "GeometryGuru", username: "geometryguru" },
-    { display: "NumberNinja", username: "numberninja" },
-    { display: "PrimeHunter", username: "primehunter" },
-    { display: "EquationExpert", username: "equationexpert" },
-    { display: "TheProver", username: "theprover" },
-    { display: "IntegralIvan", username: "integralivan" },
-    { display: "DerivativeQueen", username: "derivativequeen" },
-    { display: "MatrixMage", username: "matrixmage" },
-    { display: "SetTheorySteve", username: "settheorysteve" },
-    { display: "LogicLord", username: "logiclord" },
-    { display: "FibonaccieFan", username: "fibonaccifan" },
-    { display: "EulerEnthusiast", username: "eulerenthusiast" },
-    { display: "PythagorasPro", username: "pythagoraspro" },
-    { display: "TrigTitan", username: "trigtitan" },
-    { display: "StatsSavant", username: "statssavant" },
-    { display: "ProbabilityPro", username: "probabilitypro" },
-    { display: "DiscreteDan", username: "discretedan" },
+    { display: "PostgreSQL Master", username: "pg_master" },
+    { display: "Query Optimizer", username: "query_optimizer" },
+    { display: "Index Guru", username: "index_guru" },
+    { display: "DBA Ninja", username: "dba_ninja" },
+    { display: "Replication Pro", username: "replication_pro" },
+    { display: "Vacuum Expert", username: "vacuum_expert" },
+    { display: "Explain Wizard", username: "explain_wizard" },
+    { display: "Partition Sage", username: "partition_sage" },
+    { display: "JSON Master", username: "json_master" },
+    { display: "WAL Whisperer", username: "wal_whisperer" },
+    { display: "CTE Champion", username: "cte_champion" },
+    { display: "Lock Detective", username: "lock_detective" },
+    { display: "Trigger Tactician", username: "trigger_tactician" },
+    { display: "Backup Boss", username: "backup_boss" },
+    { display: "Extension Expert", username: "extension_expert" },
+    { display: "Sequence Seeker", username: "sequence_seeker" },
+    { display: "Constraint Curator", username: "constraint_curator" },
+    { display: "Stats Savant", username: "stats_savant" },
+    { display: "Role Ranger", username: "role_ranger" },
+    { display: "Schema Scholar", username: "schema_scholar" },
   ];
 
   const baseRatings = [3100, 2900, 2750, 2600, 2450, 2300, 2150, 2000, 1900, 1800, 1700, 1650, 1600, 1550, 1500, 1450, 1400, 1350, 1300, 1250];

@@ -1,4 +1,4 @@
-// Prisma schema for MathCodeLab - Gamified Learning Portal
+// Prisma schema for MeruDB - PostgreSQL Learning & Control Plane Portal
 // Learn more: https://pris.ly/d/prisma-schema
 
 generator client {
@@ -54,29 +54,30 @@ model VerificationToken {
 // ==================== Application Models ====================
 
 enum UserRole {
-  STUDENT
-  TUTOR
-  CREATOR
-  ADMIN
+  LEARNER       // Regular user learning PostgreSQL
+  DBA_EXPERT    // Verified PostgreSQL expert
+  CONTRIBUTOR   // Contributing to DBA agents
+  ENTERPRISE    // Enterprise customer
+  ADMIN         // Platform admin
 }
 
 enum Tier {
-  BRONZE
-  SILVER
-  GOLD
-  PLATINUM
-  DIAMOND
-  MASTER
-  GRANDMASTER
+  BRONZE        // < 1200 rating
+  SILVER        // 1200-1399
+  GOLD          // 1400-1599
+  PLATINUM      // 1600-1999
+  DIAMOND       // 2000-2399
+  MASTER        // 2400-2799
+  GRANDMASTER   // 2800+
 }
 
 enum Difficulty {
-  BEGINNER
-  EASY
-  MEDIUM
-  HARD
-  EXPERT
-  LEGENDARY
+  BEGINNER      // Basic SQL, simple queries
+  EASY          // Joins, basic indexing
+  MEDIUM        // Query optimization, explain plans
+  HARD          // Advanced tuning, replication
+  EXPERT        // Performance engineering
+  LEGENDARY     // Production-critical scenarios
 }
 
 enum SubmissionStatus {
@@ -85,21 +86,25 @@ enum SubmissionStatus {
   INCORRECT
   PARTIAL
   ERROR
+  TIMEOUT
 }
 
-enum ProblemCategory {
-  ALGEBRA
-  GEOMETRY
-  CALCULUS
-  NUMBER_THEORY
-  COMBINATORICS
-  PROBABILITY
-  STATISTICS
-  LINEAR_ALGEBRA
-  DISCRETE_MATH
-  LOGIC
-  CODING
-  MIXED
+enum SkillCategory {
+  SQL_FUNDAMENTALS     // Basic SQL queries
+  QUERY_OPTIMIZATION   // EXPLAIN, indexing
+  SCHEMA_DESIGN        // Normalization, data modeling
+  INDEXING             // B-tree, GIN, GiST, BRIN
+  REPLICATION          // Streaming, logical replication
+  BACKUP_RECOVERY      // pg_dump, PITR, pg_basebackup
+  PERFORMANCE_TUNING   // Memory, CPU, I/O optimization
+  SECURITY             // Roles, permissions, encryption
+  MONITORING           // pg_stat, observability
+  EXTENSIONS           // PostGIS, pg_vector, timescaledb
+  HIGH_AVAILABILITY    // Patroni, pgBouncer, failover
+  CLOUD_POSTGRES       // RDS, CloudSQL, Azure
+  TROUBLESHOOTING      // Debugging, log analysis
+  MIGRATIONS           // Schema changes, zero-downtime
+  MIXED                // General knowledge
 }
 
 model User {
@@ -110,40 +115,51 @@ model User {
   image         String?
   username      String?   @unique
   bio           String?   @db.Text
-  role          UserRole  @default(STUDENT)
+  company       String?
+  jobTitle      String?   @map("job_title")
+  role          UserRole  @default(LEARNER)
   tier          Tier      @default(BRONZE)
+  isExpert      Boolean   @default(false) @map("is_expert")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  accounts    Account[]
-  sessions    Session[]
-  ratings     Rating[]
-  submissions Submission[]
-  problems    Problem[]    @relation("CreatedProblems")
+  accounts          Account[]
+  sessions          Session[]
+  ratings           Rating[]
+  submissions       Submission[]
+  problems          Problem[]          @relation("CreatedProblems")
+  achievements      UserAchievement[]
+  contributions     Contribution[]
+  communityPosts    CommunityPost[]
+  comments          Comment[]
+  expertBadges      ExpertBadge[]
 
   // Stats (denormalized for performance)
-  totalSolved   Int @default(0) @map("total_solved")
-  currentStreak Int @default(0) @map("current_streak")
-  longestStreak Int @default(0) @map("longest_streak")
-  lastActiveAt  DateTime? @map("last_active_at")
+  totalSolved       Int       @default(0) @map("total_solved")
+  currentStreak     Int       @default(0) @map("current_streak")
+  longestStreak     Int       @default(0) @map("longest_streak")
+  xp                Int       @default(0)
+  level             Int       @default(1)
+  lastActiveAt      DateTime? @map("last_active_at")
+  practiceMinutes   Int       @default(0) @map("practice_minutes")
 
   @@map("users")
 }
 
 model Rating {
-  id        String   @id @default(cuid())
-  userId    String   @map("user_id")
-  rating    Int      @default(1200) // Starting ELO-style rating
-  ratingChange Int   @default(0) @map("rating_change") // Last rating change
-  peakRating Int     @default(1200) @map("peak_rating")
-  gamesPlayed Int    @default(0) @map("games_played")
-  wins      Int      @default(0)
-  losses    Int      @default(0)
-  draws     Int      @default(0)
-  category  ProblemCategory @default(MIXED)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id           String        @id @default(cuid())
+  userId       String        @map("user_id")
+  rating       Int           @default(1200) // Starting ELO-style rating
+  ratingChange Int           @default(0) @map("rating_change")
+  peakRating   Int           @default(1200) @map("peak_rating")
+  gamesPlayed  Int           @default(0) @map("games_played")
+  wins         Int           @default(0)
+  losses       Int           @default(0)
+  draws        Int           @default(0)
+  category     SkillCategory @default(MIXED)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -154,53 +170,61 @@ model Rating {
 }
 
 model Problem {
-  id          String          @id @default(cuid())
-  title       String
-  slug        String          @unique
-  description String          @db.Text
-  difficulty  Difficulty      @default(MEDIUM)
-  category    ProblemCategory @default(MIXED)
-  tags        String[]        @default([])
-  points      Int             @default(100)
-  ratingDelta Int             @default(0) @map("rating_delta") // ELO points for solving
+  id           String        @id @default(cuid())
+  title        String
+  slug         String        @unique
+  description  String        @db.Text
+  scenario     String?       @db.Text // Real-world scenario context
+  difficulty   Difficulty    @default(MEDIUM)
+  category     SkillCategory @default(MIXED)
+  tags         String[]      @default([])
+  points       Int           @default(100)
+  ratingDelta  Int           @default(0) @map("rating_delta")
   
   // Problem content
-  hints       String[]        @default([])
-  solution    String?         @db.Text
-  testCases   Json?           @map("test_cases")
+  initialQuery String?       @db.Text @map("initial_query")  // Starting SQL
+  expectedOutput Json?       @map("expected_output")  // Expected result
+  hints        String[]      @default([])
+  solution     String?       @db.Text
+  explanation  String?       @db.Text  // Educational explanation
+  testCases    Json?         @map("test_cases")
+  schemaSetup  String?       @db.Text @map("schema_setup")  // Table creation SQL
   
   // Metadata
-  creatorId   String?         @map("creator_id")
-  isPublished Boolean         @default(false) @map("is_published")
-  solveCount  Int             @default(0) @map("solve_count")
-  attemptCount Int            @default(0) @map("attempt_count")
-  avgSolveTime Int?           @map("avg_solve_time") // in seconds
+  creatorId    String?       @map("creator_id")
+  isPublished  Boolean       @default(false) @map("is_published")
+  isFeatured   Boolean       @default(false) @map("is_featured")
+  solveCount   Int           @default(0) @map("solve_count")
+  attemptCount Int           @default(0) @map("attempt_count")
+  avgSolveTime Int?          @map("avg_solve_time") // in seconds
   
-  createdAt   DateTime        @default(now()) @map("created_at")
-  updatedAt   DateTime        @updatedAt @map("updated_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
 
   // Relations
-  creator     User?           @relation("CreatedProblems", fields: [creatorId], references: [id], onDelete: SetNull)
-  submissions Submission[]
+  creator      User?         @relation("CreatedProblems", fields: [creatorId], references: [id], onDelete: SetNull)
+  submissions  Submission[]
 
   @@index([difficulty])
   @@index([category])
   @@index([isPublished])
+  @@index([isFeatured])
   @@map("problems")
 }
 
 model Submission {
-  id          String           @id @default(cuid())
-  userId      String           @map("user_id")
-  problemId   String           @map("problem_id")
-  answer      String           @db.Text
-  status      SubmissionStatus @default(PENDING)
-  score       Int              @default(0)
-  timeTaken   Int?             @map("time_taken") // in seconds
-  ratingBefore Int?            @map("rating_before")
-  ratingAfter  Int?            @map("rating_after")
-  feedback    String?          @db.Text
-  createdAt   DateTime         @default(now()) @map("created_at")
+  id           String           @id @default(cuid())
+  userId       String           @map("user_id")
+  problemId    String           @map("problem_id")
+  answer       String           @db.Text
+  status       SubmissionStatus @default(PENDING)
+  score        Int              @default(0)
+  timeTaken    Int?             @map("time_taken") // in seconds
+  ratingBefore Int?             @map("rating_before")
+  ratingAfter  Int?             @map("rating_after")
+  feedback     String?          @db.Text
+  queryPlan    Json?            @map("query_plan") // EXPLAIN output
+  createdAt    DateTime         @default(now()) @map("created_at")
 
   // Relations
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -220,7 +244,9 @@ model Achievement {
   description String
   icon        String
   points      Int      @default(0)
+  category    String   // learning, community, streak, mastery
   condition   Json     // Conditions to unlock
+  isSecret    Boolean  @default(false) @map("is_secret")
   createdAt   DateTime @default(now()) @map("created_at")
 
   userAchievements UserAchievement[]
@@ -234,6 +260,7 @@ model UserAchievement {
   achievementId String   @map("achievement_id")
   unlockedAt    DateTime @default(now()) @map("unlocked_at")
 
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
 
   @@unique([userId, achievementId])
@@ -245,7 +272,150 @@ model DailyChallenge {
   problemId String   @map("problem_id")
   date      DateTime @unique @db.Date
   bonusXp   Int      @default(50) @map("bonus_xp")
+  theme     String?  // e.g., "Index Optimization Day"
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("daily_challenges")
+}
+
+// ==================== Expert & Community Models ====================
+
+model ExpertBadge {
+  id          String        @id @default(cuid())
+  userId      String        @map("user_id")
+  category    SkillCategory
+  level       Int           @default(1) // 1-5 expertise levels
+  verifiedAt  DateTime      @default(now()) @map("verified_at")
+  verifiedBy  String?       @map("verified_by") // Admin who verified
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category])
+  @@map("expert_badges")
+}
+
+model Contribution {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  type        String   // problem, agent_improvement, documentation
+  title       String
+  description String   @db.Text
+  content     Json?    // Contribution data
+  status      String   @default("pending") // pending, approved, rejected
+  reviewedBy  String?  @map("reviewed_by")
+  reviewedAt  DateTime? @map("reviewed_at")
+  xpAwarded   Int      @default(0) @map("xp_awarded")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("contributions")
+}
+
+model CommunityPost {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  title       String
+  content     String   @db.Text
+  category    String   // discussion, question, showcase, experience
+  tags        String[] @default([])
+  likes       Int      @default(0)
+  views       Int      @default(0)
+  isPinned    Boolean  @default(false) @map("is_pinned")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments Comment[]
+
+  @@index([userId])
+  @@index([category])
+  @@index([createdAt(sort: Desc)])
+  @@map("community_posts")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String   @map("post_id")
+  userId    String   @map("user_id")
+  content   String   @db.Text
+  likes     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([userId])
+  @@map("comments")
+}
+
+// ==================== DBA Agent Models ====================
+
+model AgentSession {
+  id          String   @id @default(cuid())
+  userId      String?  @map("user_id")
+  sessionType String   // troubleshooting, optimization, migration
+  context     Json?    // Database context
+  messages    Json[]   // Chat history
+  resolution  String?  @db.Text
+  feedback    Int?     // 1-5 rating
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([sessionType])
+  @@map("agent_sessions")
+}
+
+model AgentKnowledge {
+  id          String   @id @default(cuid())
+  category    SkillCategory
+  topic       String
+  content     String   @db.Text
+  examples    Json?
+  sources     String[] @default([])
+  confidence  Float    @default(1.0)
+  usageCount  Int      @default(0) @map("usage_count")
+  lastUsedAt  DateTime? @map("last_used_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@index([topic])
+  @@map("agent_knowledge")
+}
+
+// ==================== Learning Path Models ====================
+
+model LearningPath {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String   @db.Text
+  difficulty  Difficulty
+  estimatedHours Int   @map("estimated_hours")
+  modules     Json     // Array of module IDs and order
+  isPublished Boolean  @default(false) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("learning_paths")
+}
+
+model UserProgress {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  pathId         String   @map("path_id")
+  currentModule  Int      @default(0) @map("current_module")
+  completedItems Json     @default("[]") @map("completed_items")
+  startedAt      DateTime @default(now()) @map("started_at")
+  completedAt    DateTime? @map("completed_at")
+
+  @@unique([userId, pathId])
+  @@map("user_progress")
 }

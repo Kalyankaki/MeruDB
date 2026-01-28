@@ -1,54 +1,91 @@
-# 🧙‍♂️ MathCodeLab - Gamified Learning Portal
+# MeruDB - The Control Plane for PostgreSQL
 
-<div align="center">
+<p align="center">
+  <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS">
+</p>
 
-![MathCodeLab](https://img.shields.io/badge/MathCodeLab-Gamified%20Learning-8b5cf6?style=for-the-badge)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+MeruDB is an enterprise-grade PostgreSQL management platform that combines a unified control plane, AI-powered Agentic DBAs, and a gamified learning community for PostgreSQL experts.
 
-**Master mathematics through gamified challenges. Compete, learn, and climb the ranks!**
+## Vision
 
-[Live Demo](https://mathcodelab.com) · [Documentation](#documentation) · [Report Bug](https://github.com/mathcodelab/mathcodelab/issues)
+MeruDB aims to be the **control plane for PostgreSQL running anywhere** - whether on-premise, in the cloud, or hybrid environments. Our platform offers:
 
-</div>
+1. **Unified Control Plane**: Manage PostgreSQL across AWS RDS, Google Cloud SQL, Azure Database, and self-hosted instances from a single dashboard.
 
----
+2. **Agentic DBAs**: AI-powered database administration agents with proprietary tuning models that provide 24/7 monitoring, query optimization, and proactive recommendations.
 
-## ✨ Features
+3. **Expert Community**: A Duolingo-meets-Chess.com platform for PostgreSQL professionals to learn, compete, and contribute their expertise to improve our AI models.
 
-- 🎮 **Gamified Learning** - Earn XP, unlock achievements, and level up your math skills
-- 🏆 **Chess-style Rating System** - ELO-based competitive ranking with tiers (Bronze → Grandmaster)
-- 📊 **Global Leaderboards** - Compete with mathematicians worldwide
-- 🎯 **Adaptive Difficulty** - Problems tailored to your skill level
-- 📅 **Daily Challenges** - Fresh problems every day with bonus rewards
-- 🔐 **Secure Authentication** - Google and Azure AD OAuth providers
-- 🌙 **Dark Mathemagician Theme** - Beautiful, sleek dark mode UI
-- ☁️ **Azure-Ready** - Optimized for Azure App Service / Container Apps deployment
+## Features
 
-## 🚀 Quick Start
+### Control Plane
+- Multi-cloud PostgreSQL orchestration
+- Real-time monitoring and alerting
+- Automated failover and recovery
+- Security scanning and compliance
+
+### Agentic DBA
+- AI-powered query optimization
+- Proactive performance analysis
+- Index recommendations
+- Security vulnerability detection
+- Natural language interface
+
+### Learning Platform
+- Gamified PostgreSQL challenges
+- ELO-based rating system
+- Daily challenges and streaks
+- Comprehensive skill paths
+- Global leaderboards
+
+### Community
+- Expert knowledge sharing
+- Verified expert badges
+- Contribution to AI models
+- Discussion forums
+
+## Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript
+- **Database**: PostgreSQL with Prisma ORM
+- **Auth**: NextAuth.js with Google OAuth
+- **UI**: Tailwind CSS, Radix UI
+- **Styling**: Custom design system with cyan/teal theme
+
+## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - PostgreSQL database
-- Google OAuth credentials (optional)
-- Azure AD credentials (optional)
+- Google OAuth credentials
+
+### Environment Setup
+
+Create a `.env` file based on `.env.example`:
+
+```env
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/merudb"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your-secret-key"
+
+# Google OAuth
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+```
 
 ### Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/mathcodelab/mathcodelab.git
-cd mathcodelab
-
 # Install dependencies
 npm install
-
-# Setup environment variables
-cp .env.example .env
-# Edit .env with your configuration
 
 # Generate Prisma client
 npx prisma generate
@@ -60,171 +97,92 @@ npx prisma migrate dev
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see the app.
+Visit `http://localhost:3000` to see the application.
 
-## 🛠️ Tech Stack
-
-| Category | Technology |
-|----------|------------|
-| **Framework** | Next.js 14 (App Router) |
-| **Language** | TypeScript |
-| **Styling** | Tailwind CSS + Shadcn UI |
-| **Database** | PostgreSQL |
-| **ORM** | Prisma |
-| **Authentication** | NextAuth.js |
-| **Deployment** | Azure App Service / Container Apps |
-
-## 📁 Project Structure
-
-```
-mathcodelab/
-├── src/
-│   ├── app/                    # Next.js App Router
-│   │   ├── api/               # API routes
-│   │   │   ├── auth/          # NextAuth endpoints
-│   │   │   └── health/        # Health check endpoint
-│   │   ├── auth/              # Auth pages
-│   │   ├── leaderboard/       # Leaderboard page
-│   │   └── page.tsx           # Homepage
-│   ├── components/
-│   │   ├── leaderboard/       # Leaderboard components
-│   │   ├── layout/            # Layout components
-│   │   ├── providers/         # Context providers
-│   │   └── ui/                # Shadcn UI components
-│   ├── lib/                   # Utility functions
-│   └── types/                 # TypeScript types
-├── prisma/
-│   └── schema.prisma          # Database schema
-├── .azure/                    # Azure deployment configs
-├── .github/workflows/         # CI/CD pipelines
-└── public/                    # Static assets
-```
-
-## 🗃️ Database Schema
-
-### Core Models
-
-- **User** - User profiles with roles (student, tutor, creator, admin)
-- **Rating** - ELO-style rating per category
-- **Problem** - Math problems with difficulty levels
-- **Submission** - User problem submissions
-- **Achievement** - Unlockable achievements
-
-### Tier System
-
-| Tier | Rating Range | Icon |
-|------|-------------|------|
-| Grandmaster | 2800+ | 👑 |
-| Master | 2400-2799 | 🔮 |
-| Diamond | 2000-2399 | 💠 |
-| Platinum | 1600-1999 | 💎 |
-| Gold | 1400-1599 | 🥇 |
-| Silver | 1200-1399 | 🥈 |
-| Bronze | < 1200 | 🥉 |
-
-## 🔐 Authentication Setup
-
-### Google OAuth
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select existing
-3. Enable Google+ API
-4. Create OAuth 2.0 credentials
-5. Add authorized redirect URI: `https://your-domain.com/api/auth/callback/google`
-6. Copy Client ID and Secret to `.env`
-
-### Azure AD
-
-1. Go to [Azure Portal](https://portal.azure.com/)
-2. Navigate to Azure Active Directory → App registrations
-3. Register a new application
-4. Add redirect URI: `https://your-domain.com/api/auth/callback/azure-ad`
-5. Create a client secret
-6. Copy Client ID, Secret, and Tenant ID to `.env`
-
-## ☁️ Azure Deployment
-
-### Using GitHub Actions
-
-1. Create Azure resources using the Bicep template:
-   ```bash
-   az deployment group create \
-     --resource-group <your-rg> \
-     --template-file .azure/main.bicep \
-     --parameters environment=prod
-   ```
-
-2. Add secrets to GitHub repository:
-   - `AZURE_CREDENTIALS` - Service principal credentials
-   - `AZURE_CONTAINER_REGISTRY` - ACR name
-   - `ACR_USERNAME` / `ACR_PASSWORD` - ACR credentials
-   - `AZURE_APP_NAME` - App Service name
-   - `NEXTAUTH_SECRET` - NextAuth secret
-
-3. Push to main branch to trigger deployment
-
-### Manual Docker Deployment
+### Build for Production
 
 ```bash
-# Build the image
-docker build -t mathcodelab .
+# Build the application
+npm run build
 
-# Run locally
-docker run -p 3000:3000 --env-file .env mathcodelab
-
-# Push to Azure Container Registry
-az acr login --name <acr-name>
-docker tag mathcodelab <acr-name>.azurecr.io/mathcodelab:latest
-docker push <acr-name>.azurecr.io/mathcodelab:latest
+# Start production server
+npm start
 ```
 
-## 🎨 Theme Customization
+## Project Structure
 
-The Mathemagician theme can be customized in `src/app/globals.css`. Key CSS variables:
-
-```css
-:root {
-  --background: 250 30% 5%;      /* Deep purple-black */
-  --foreground: 250 20% 95%;     /* Light purple-white */
-  --primary: 270 60% 60%;        /* Violet */
-  --accent: 280 70% 50%;         /* Purple */
-  /* ... */
-}
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── api/               # API routes
+│   ├── auth/              # Authentication pages
+│   ├── community/         # Community hub
+│   ├── dashboard/         # User dashboard
+│   ├── dba-agent/         # AI DBA interface
+│   ├── features/          # Features page
+│   ├── leaderboard/       # Global rankings
+│   ├── practice/          # Learning module
+│   └── pricing/           # Pricing plans
+├── components/            # React components
+│   ├── layout/           # Layout components
+│   ├── leaderboard/      # Leaderboard components
+│   ├── providers/        # Context providers
+│   └── ui/               # UI primitives
+├── lib/                   # Utilities and configs
+└── types/                 # TypeScript types
 ```
 
-## 📝 Environment Variables
+## Database Schema
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `DATABASE_URL` | PostgreSQL connection string | ✅ |
-| `NEXTAUTH_URL` | Application URL | ✅ |
-| `NEXTAUTH_SECRET` | NextAuth encryption key | ✅ |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID | ❌ |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth secret | ❌ |
-| `AZURE_AD_CLIENT_ID` | Azure AD client ID | ❌ |
-| `AZURE_AD_CLIENT_SECRET` | Azure AD secret | ❌ |
-| `AZURE_AD_TENANT_ID` | Azure AD tenant ID | ❌ |
+Key models include:
+- **User**: Extended with roles (LEARNER, DBA_EXPERT, CONTRIBUTOR, ENTERPRISE, ADMIN)
+- **Rating**: ELO-style ratings per skill category
+- **Problem**: PostgreSQL challenges with solutions
+- **Submission**: User problem attempts
+- **Achievement**: Gamification rewards
+- **Contribution**: Expert contributions to AI models
+- **AgentSession**: DBA Agent conversation logs
+- **LearningPath**: Structured learning curricula
 
-## 🤝 Contributing
+## Skill Categories
 
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) first.
+- SQL Fundamentals
+- Query Optimization
+- Schema Design
+- Indexing Strategies
+- Replication
+- Backup & Recovery
+- Performance Tuning
+- Security
+- Monitoring
+- Extensions
+- High Availability
+- Cloud PostgreSQL
+- Troubleshooting
+- Migrations
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## Tier System
 
-## 📄 License
+| Tier | Rating Range |
+|------|-------------|
+| Grandmaster | 2800+ |
+| Master | 2400-2799 |
+| Diamond | 2000-2399 |
+| Platinum | 1600-1999 |
+| Gold | 1400-1599 |
+| Silver | 1200-1399 |
+| Bronze | < 1200 |
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Contributing
+
+We welcome contributions! Please see our contributing guidelines for more information.
+
+## License
+
+Copyright 2026 MeruDB. All rights reserved.
 
 ---
 
-<div align="center">
-
-**Built with 💜 for Mathemagicians everywhere**
-
-[⬆ Back to Top](#-mathcodelab---gamified-learning-portal)
-
-</div>
+<p align="center">
+  <strong>Built with PostgreSQL, for PostgreSQL</strong>
+</p>

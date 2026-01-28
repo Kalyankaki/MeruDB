@@ -1,7 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import GoogleProvider from "next-auth/providers/google";
-import AzureADProvider from "next-auth/providers/azure-ad";
 import prisma from "@/lib/prisma";
 import { Adapter } from "next-auth/adapters";
 
@@ -11,11 +10,13 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
-    AzureADProvider({
-      clientId: process.env.AZURE_AD_CLIENT_ID!,
-      clientSecret: process.env.AZURE_AD_CLIENT_SECRET!,
-      tenantId: process.env.AZURE_AD_TENANT_ID!,
+      authorization: {
+        params: {
+          prompt: "consent",
+          access_type: "offline",
+          response_type: "code",
+        },
+      },
     }),
   ],
   callbacks: {
@@ -29,12 +30,22 @@ export const authOptions: NextAuthOptions = {
             role: true,
             tier: true,
             username: true,
+            xp: true,
+            level: true,
+            currentStreak: true,
+            totalSolved: true,
+            isExpert: true,
           },
         });
         if (dbUser) {
           session.user.role = dbUser.role;
           session.user.tier = dbUser.tier;
           session.user.username = dbUser.username;
+          session.user.xp = dbUser.xp;
+          session.user.level = dbUser.level;
+          session.user.currentStreak = dbUser.currentStreak;
+          session.user.totalSolved = dbUser.totalSolved;
+          session.user.isExpert = dbUser.isExpert;
         }
       }
       return session;
@@ -48,7 +59,7 @@ export const authOptions: NextAuthOptions = {
         });
 
         if (existingUser && existingUser.ratings.length === 0) {
-          // Create default rating
+          // Create default rating for PostgreSQL skills
           await prisma.rating.create({
             data: {
               userId: existingUser.id,
